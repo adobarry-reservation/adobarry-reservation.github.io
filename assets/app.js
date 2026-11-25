@@ -305,7 +305,16 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value)) return fail("メールアドレスの形式をご確認ください。", form.email);
     if (form.tel.value.replace(/[^0-9]/g, "").length < 10) return fail("電話番号をご確認ください。", form.tel);
     var dates = [1, 2, 3].map(function (n) { return form["date" + n].value + " " + form["time" + n].value; });
-    if (new Set(dates).size < 3) return fail("第一〜第三希望は、それぞれ異なる日時を選んでください。", form.date2);
+    // 第二・第三希望は任意。入力する場合は日付と到着時間を両方そろえること
+    for (var dn = 2; dn <= 3; dn++) {
+      var dOnly = form["date" + dn].value, tOnly = form["time" + dn].value;
+      if ((dOnly && !tOnly) || (!dOnly && tOnly)) {
+        return fail((dn === 2 ? "第二" : "第三") + "希望は、日付と到着時間を両方選んでください。", form["date" + dn]);
+      }
+    }
+    // 重複チェックは入力済みの希望だけを対象にする
+    var filledDates = dates.filter(function (d) { return d.trim() !== ""; });
+    if (new Set(filledDates).size < filledDates.length) return fail("ご希望日時は、それぞれ異なる日時を選んでください。", form.date2);
 
     var id = "AD" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
     var unitsInfo = $$("#unitList .unit").map(function (el) {

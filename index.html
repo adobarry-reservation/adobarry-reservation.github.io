@@ -109,9 +109,9 @@
       </div>
 
       <div class="field">
-        <label for="zip">郵便番号<b class="req">必須</b></label>
+        <label for="zip">郵便番号<span class="opt-label">任意</span></label>
         <div class="inline">
-          <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" required placeholder="例）1234567" maxlength="8">
+          <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="例）1234567" maxlength="8">
           <button type="button" class="btn-sub" id="zipLookup">住所を自動入力</button>
         </div>
         <small class="status" id="zipStatus"></small>
@@ -136,14 +136,14 @@
       <fieldset class="field dates">
         <legend>ご希望日時<b class="req">必須</b></legend>
         <div class="date-row" data-n="1"><span>第一希望</span><input type="date" name="date1" required><select name="time1" required></select></div>
-        <div class="date-row" data-n="2"><span>第二希望</span><input type="date" name="date2" required><select name="time2" required></select></div>
-        <div class="date-row" data-n="3"><span>第三希望</span><input type="date" name="date3" required><select name="time3" required></select></div>
+        <div class="date-row" data-n="2"><span>第二希望<span class="opt-label">任意</span></span><input type="date" name="date2"><select name="time2"></select></div>
+        <div class="date-row" data-n="3"><span>第三希望<span class="opt-label">任意</span></span><input type="date" name="date3"><select name="time3"></select></div>
         <small class="hint">時間は作業スタッフの到着時間です。</small>
       </fieldset>
 
       <div class="field">
-        <label for="housing">お住まいのタイプ<b class="req">必須</b></label>
-        <select id="housing" name="housing" required>
+        <label for="housing">お住まいのタイプ<span class="opt-label">任意</span></label>
+        <select id="housing" name="housing">
           <option value="">選択してください</option>
           <option>戸建て</option>
           <option>マンション・アパート</option>
@@ -152,8 +152,8 @@
       </div>
 
       <div class="field">
-        <label for="parking">駐車スペース<b class="req">必須</b></label>
-        <select id="parking" name="parking" required>
+        <label for="parking">駐車スペース<span class="opt-label">任意</span></label>
+        <select id="parking" name="parking">
           <option value="">選択してください</option>
           <option>駐車スペースあり</option>
           <option>自家用車との入れ替えで対応可能</option>
