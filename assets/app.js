@@ -126,8 +126,8 @@
     return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   }
   function campaignOn() { return !!CAMP && todayJST() <= CAMP.UNTIL; }
-  function campUntilText() {
-    var d = CAMP.UNTIL.split("-");
+  function campUntilText(c) {
+    var d = (c || CAMP).UNTIL.split("-");
     var w = "日月火水木金土".charAt(new Date(+d[0], d[1] - 1, +d[2]).getDay());
     return (+d[1]) + "月" + (+d[2]) + "日（" + w + "）";
   }
@@ -212,7 +212,8 @@
     ps.textContent = est.discount ? "通常より" + yen(est.discount) + "お得！" : "";
     var pl = $(".pop-limit", pop);
     pl.hidden = !est.discount;
-    pl.textContent = est.discount ? "⏰ " + campUntilText() + "までの期間限定 " + Math.round(CAMP.RATE * 100) + "%OFF" : "";
+    var camp = activeCamp();
+    pl.textContent = est.discount && camp ? "⏰ " + campUntilText(camp) + "までの期間限定 " + Math.round(camp.RATE * 100) + "%OFF" : "";
     $(".pop-count", pop).textContent = est.items.length ? "選択中 " + est.items.length + "項目" : "まだ何も選択されていません";
     pop.classList.remove("show");
     void pop.offsetWidth; // アニメーションをやり直す
