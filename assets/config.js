@@ -18,5 +18,9 @@ window.ADOBARRY_CONFIG = {
 
   // 期間限定の割引（UNTIL の日の23:59までにこのフォームから申し込むと合計から割引）
   // やめる時は CAMPAIGN: null にする
-  CAMPAIGN: { UNTIL: "2026-11-15", RATE: 0.10, LABEL: "Web予約限定 10%OFF" }
+  CAMPAIGN: { UNTIL: "2026-11-15", RATE: 0.10, LABEL: "Web予約限定 10%OFF" },
+
+  // リピート割（SMSのリンク ?src=sms から来た場合だけ、UNTIL までの申し込みに適用）
+  // やめる時は REPEAT: null にする
+  REPEAT: { UNTIL: "2026-12-31", RATE: 0.10, LABEL: "リピート割 10%OFF" }
 };

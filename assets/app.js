@@ -89,7 +89,7 @@
     var regular = items.reduce(function (s, i) { return s + i.subtotal; }, 0);
     var picked = items.filter(function (i) { return i.qty > 0; });
     var hasFrom = picked.some(function (i) { return i.from; });
-    var camp = campaignOn() ? CAMP : null;
+    var camp = activeCamp();
     var discount = camp ? Math.round(regular * camp.RATE) : 0;
     var total = regular - discount;
     var totalText = yen(total) + (hasFrom ? "〜" : "");
@@ -136,6 +136,17 @@
     var b = $("#campaignBanner");
     b.hidden = false;
     b.textContent = "🎉 " + campUntilText() + "までにこのフォームからお申し込みで、全メニュー" + Math.round(CAMP.RATE * 100) + "%OFF！";
+  })();
+
+  // ---------- リピート割（SMSリンク ?src=sms からの申し込み限定） ----------
+  var REPEAT = C.REPEAT && C.REPEAT.UNTIL ? C.REPEAT : null;
+  function repeatOn() { return !!REPEAT && params.get("src") === "sms" && todayJST() <= REPEAT.UNTIL; }
+  function activeCamp() { if (repeatOn()) return REPEAT; return campaignOn() ? CAMP : null; }
+  (function () {
+    if (!repeatOn()) return;
+    var b = $("#campaignBanner");
+    b.hidden = false;
+    b.textContent = "🎉 リピート割が適用されています！全メニュー" + Math.round(REPEAT.RATE * 100) + "%OFF";
   })();
 
   // ---------- エアコン情報（台数分の入力欄） ----------
@@ -305,16 +316,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value)) return fail("メールアドレスの形式をご確認ください。", form.email);
     if (form.tel.value.replace(/[^0-9]/g, "").length < 10) return fail("電話番号をご確認ください。", form.tel);
     var dates = [1, 2, 3].map(function (n) { return form["date" + n].value + " " + form["time" + n].value; });
-    // 第二・第三希望は任意。入力する場合は日付と到着時間を両方そろえること
-    for (var dn = 2; dn <= 3; dn++) {
-      var dOnly = form["date" + dn].value, tOnly = form["time" + dn].value;
-      if ((dOnly && !tOnly) || (!dOnly && tOnly)) {
-        return fail((dn === 2 ? "第二" : "第三") + "希望は、日付と到着時間を両方選んでください。", form["date" + dn]);
-      }
-    }
-    // 重複チェックは入力済みの希望だけを対象にする
-    var filledDates = dates.filter(function (d) { return d.trim() !== ""; });
-    if (new Set(filledDates).size < filledDates.length) return fail("ご希望日時は、それぞれ異なる日時を選んでください。", form.date2);
+    if (new Set(dates).size < 3) return fail("第一〜第三希望は、それぞれ異なる日時を選んでください。", form.date2);
 
     var id = "AD" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
     var unitsInfo = $$("#unitList .unit").map(function (el) {
@@ -339,7 +341,6 @@
       aircon: unitsInfo,
       notes: form.notes.value,
       referral: form.referral ? form.referral.value.trim() : "",
-      source: params.get("src") || "",
       housing: form.housing ? form.housing.value : "",
       date1: form.date1.value, date2: form.date2.value, date3: form.date3.value,
       time1: form.time1.value, time2: form.time2.value, time3: form.time3.value,
